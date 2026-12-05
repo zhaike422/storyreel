@@ -1,40 +1,39 @@
 @echo off
-chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 
 set "PY=%~dp0.venv\Scripts\python.exe"
 
-if not exist "%PY%" goto :mkenv
-
-:run
-echo.
-echo   æ­£åœ¨å¯åŠ¨ã€Œå°è¯´æŽ¨æ–‡ç”Ÿæˆå™¨ Â· StoryReelã€ç½‘é¡µç‰ˆ...
-echo   æµè§ˆå™¨ä¼šè‡ªåŠ¨æ‰“å¼€ï¼›å…³é—­æ­¤çª—å£å³å¯åœæ­¢æœåŠ¡ã€‚
-echo.
-"%PY%" run_web.py %*
-echo.
-echo   æœåŠ¡å·²é€€å‡ºã€‚æŒ‰ä»»æ„é”®å…³é—­çª—å£ã€‚
-pause >nul
-exit /b 0
+if not exist "%PY%" goto mkenv
+goto run
 
 :mkenv
 echo.
-echo   é¦–æ¬¡è¿è¡Œï¼šæ­£åœ¨åˆ›å»ºè™šæ‹ŸçŽ¯å¢ƒå¹¶å®‰è£…ä¾èµ–ï¼Œå‡ åˆ†é’Ÿï¼Œè¯·ç¨å€™...
+echo   Ê×´ÎÔËÐÐ£ºÕýÔÚ´´½¨ÐéÄâ»·¾³²¢°²×°ÒÀÀµ£¬´óÔ¼¼¸·ÖÖÓ£¬ÇëÉÔºò...
 echo.
 python -m venv "%~dp0.venv"
 if not exist "%PY%" (
-  echo   [é”™è¯¯] æ²¡æ‰¾åˆ°å¯ç”¨çš„ Pythonã€‚è¯·å…ˆå®‰è£… Python 3.10+ å¹¶å‹¾é€‰ Add to PATHã€‚
+  echo   [´íÎó] Ã»ÕÒµ½¿ÉÓÃµÄ Python£¬ÇëÏÈ°²×° Python 3.10+ ²¢¹´Ñ¡ Add Python to PATH¡£
   pause
   exit /b 1
 )
 "%PY%" -m pip install --upgrade pip -q
 "%PY%" -m pip install -r requirements.txt
 if errorlevel 1 (
-  echo   [é”™è¯¯] ä¾èµ–å®‰è£…å¤±è´¥ï¼Œè¯·æ£€æŸ¥ç½‘ç»œåŽé‡è¯•ã€‚
+  echo   [´íÎó] ÒÀÀµ°²×°Ê§°Ü£¬Çë¼ì²éÍøÂçºóÖØÊÔ¡£
   pause
   exit /b 1
 )
 echo.
-echo   ä¾èµ–å®‰è£…å®Œæˆã€‚
-goto :run
+echo   ÒÀÀµ°²×°Íê³É¡£
+
+:run
+echo.
+echo   ÕýÔÚÆô¶¯¡¸Ð¡ËµÍÆÎÄÉú³ÉÆ÷ StoryReel¡¹ÍøÒ³°æ...
+echo   ä¯ÀÀÆ÷»á×Ô¶¯´ò¿ª£»ÒªÍ£Ö¹·þÎñ£¬¹Ø±ÕÕâ¸ö´°¿Ú»ò°´ Ctrl+C¡£
+echo.
+"%PY%" run_web.py %*
+echo.
+echo   ·þÎñÒÑÍË³ö£¬°´ÈÎÒâ¼ü¹Ø±Õ´°¿Ú¡£
+pause >nul
+exit /b 0

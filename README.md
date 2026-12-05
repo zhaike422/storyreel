@@ -16,13 +16,82 @@ MP4 成片  ←  总拼接  ←  镜头转场  ←  图片+音频合成（运镜
               字幕烧录 / 透明素材叠加 / BGM 混音
 ```
 
+## 前置准备（必读）
+
+**本仓库只包含程序本身。** ComfyUI、所有模型权重、本地大语言模型都不在仓库里（加起来几十 GB，不可能塞进 git），必须你自己先装好。下面三块缺任何一块，程序能打开但跑不出片。
+
+### 一、ComfyUI（必需）
+
+1. 装好 ComfyUI，能正常启动并监听 `http://127.0.0.1:8188`（用官方 Windows 便携包或你现有的环境都行）
+2. 装工作流需要的**自定义节点**（IndexTTS2.5、Qwen-Image 系列节点，按你选用的工作流来）
+3. 把模型文件按下面的文件名放到位——**文件名必须一字不差**，否则工作流加载直接报红
+
+| 工作流 | 用途 | 需要的模型文件 | 放到 ComfyUI 的 |
+|---|---|---|---|
+| `image_qwen_image_2_1_t2i.json`（默认生图） | 文生图 | `qwen_image_2.1_int8_convrot.safetensors` | `models/diffusion_models/` |
+| | | `qwen_image_2.1_vae_bf16.safetensors` | `models/vae/` |
+| | | `qwen3vl_8b_int8_convrot.safetensors` | `models/text_encoders/` |
+| `TTS2.5.json`（默认配音） | IndexTTS 2.5 声音克隆 | IndexTTS 2.5 模型权重 | 按该节点的要求放置 |
+| `音色库58-TTS2.5-基础.json` | 58 个内置音色 | 音色库目录 `IndexTTS2_5/timbre_voice` | 按该节点要求放置 |
+
+其他备选工作流（都在 `workflows/` 里，可在「参数设置 → 生图工作流」中切换）：
+
+- `qwen_6_step.json` / `qwen_25_step.json` / `qwen_50_step.json` — 同一套模型，只是采样步数不同，6 步最快
+- `krea2.json` — 需要 `krea2_turbo_int8_convrot.safetensors` + `qwen_image_vae.safetensors` + `qwen3vl_4b_fp8_scaled.safetensors`
+- `qwen_image_2512.json` — GGUF 量化版（`qwen-image-2512-Q3_K_M.gguf`、`Qwen2.5-VL-7B-Instruct-Q3_K_M.gguf` + Turbo LoRA），需要额外安装 ComfyUI-GGUF 节点
+
+> Qwen-Image 2.1 int8 加 8B 文本编码器，显存占用不低，建议 **16 GB 显存起步**，24 GB 更稳；实际以你自己实测为准。
+> 如果模型路径或文件名和上表不一致，不用改工作流文件，在「参数设置 → 工作流节点映射」里把节点参数重新指一下即可。
+
+**验证方法**：在 ComfyUI 里手动 Queue 一次这两套工作流，都能出结果，再回来跑程序。
+
+### 二、大语言模型（二选一）
+
+程序靠 LLM 把文案改写成画面提示词。两条路，选一条：
+
+**方案 A · 云端 API（最省事，推荐新手）**
+
+在「参数设置 → 大语言模型」里选服务商、填 API Key 即可，程序内置这些预设：
+
+| 服务商 | 接口地址 | 默认模型 |
+|---|---|---|
+| DeepSeek | `https://api.deepseek.com` | `deepseek-chat` |
+| 通义千问 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus` |
+| 智谱清言 | `https://open.bigmodel.cn/api/paas/v4` | `glm-4-flash` |
+| 豆包（火山方舟） | `https://ark.cn-beijing.volces.com/api/v3` | `doubao-seed-1-6-250615` |
+| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
+| 自定义 | 任意 OpenAI 兼容接口 | 自填 |
+
+填完点 **测试连接**，通了就能用。Token 消耗主要在生提示词阶段，一篇 30 镜的文章大概几万 token。
+
+**方案 B · 本地部署 llama.cpp（免费、不联网，需要显卡）**
+
+1. 下载 llama.cpp 的 Windows 版（要的是 **`llama-server.exe`**），解压到任意目录
+2. 准备一个 **GGUF 格式**的对话模型，例如 Qwen3 系列或 Bonsai 27B。注意：**云端模型不能直接用**，必须是 GGUF 量化文件（如 `-Q4_K_M.gguf`）
+3. 用 OpenAI 兼容模式启动，端口必须是 **8080**：
+
+```bat
+llama-server.exe -m "D:\models\Qwen3-27B-Q4_K_M.gguf" ^
+  --host 127.0.0.1 --port 8080 ^
+  -c 32768 -ngl 999 --jinja
+```
+
+参数说明：`-c` 上下文长度（这篇程序要通读全文，建议 32k 以上）、`-ngl` 卸载到显卡的层数（999 = 全部上卡，显存不够就调小）、`--jinja` 让模型用自带的对话模板。
+
+4. 在「参数设置 → 大语言模型」里选 **本地 Qwen3.8 (Bonsai 27B)** 或 **本地模型（llama.cpp）**，接口地址 `http://127.0.0.1:8080/v1`，API Key 留空，模型名填你实际加载的模型名
+5. 想一键启停的话：把上面那段启动命令存成 `启动.cmd`，在设置里指定路径，就能用界面上的 **启动本地模型** / **卸载本地模型** 按钮控制（卸载会结束 `llama-server.exe` 进程）
+
+**验证方法**：先在浏览器打开 `http://127.0.0.1:8080`（llama.cpp 自带 Web UI），能对话说明服务正常；再回程序点「测试连接」。
+
+### 三、ffmpeg（已内置，不用管）
+
+合成、转场、混音全靠 ffmpeg，但**不用你手动装**：依赖 `imageio-ffmpeg` 自带二进制，`build.bat` 打包时会自动释放 `ffmpeg.exe` 到产物目录。
+
 ## 环境要求
 
-- Windows 10 / 11
+- Windows 10 / 11（程序大量调用 Windows 原生能力，暂不支持 macOS / Linux）
 - Python 3.13（打包环境实测版本）
-- 本机可用的 **ComfyUI**，默认地址 `http://127.0.0.1:8188`
-- ComfyUI 侧需要两套工作流：配音（TTS，如 IndexTTS2.5 声音克隆）、生图（如 Qwen-Image 文生图）
-- **ffmpeg**：由 `imageio-ffmpeg` 提供，`build.bat` 会自动释放 `ffmpeg.exe`，无需手动安装
+- 按上一节备齐：ComfyUI + 模型、LLM（云端 Key 或本地 llama.cpp）、ffmpeg（内置）
 
 ## 安装与运行
 

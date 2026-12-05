@@ -1,0 +1,89 @@
+{
+  "1": {
+    "inputs": {
+      "audio": "071602dec68f432fa6a441b1a86463da.wav"
+    },
+    "class_type": "LoadAudio",
+    "_meta": {
+      "title": "加载音频"
+    }
+  },
+  "2": {
+    "inputs": {
+      "text": [
+        "8",
+        0
+      ],
+      "lang": "EN",
+      "duration_factor": 1,
+      "do_sample_mode": "on",
+      "temperature": 0.8,
+      "top_p": 0.8,
+      "top_k": 30,
+      "num_beams": 3,
+      "repetition_penalty": 10,
+      "length_penalty": 0,
+      "max_mel_tokens": 1500,
+      "max_tokens_per_sentence": 120,
+      "interval_silence_ms": 200,
+      "text_normalization": true,
+      "seed": 1764774189,
+      "reference_audio": [
+        "6",
+        0
+      ],
+      "cache_control": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "IndexTTS25BaseNode",
+    "_meta": {
+      "title": "Index TTS 2.5 - Base (多语言/语速)"
+    }
+  },
+  "3": {
+    "inputs": {
+      "keep_models_cached": false
+    },
+    "class_type": "IndexTTS25CacheControlNode",
+    "_meta": {
+      "title": "Index TTS 2.5 - Cache Control"
+    }
+  },
+  "4": {
+    "inputs": {
+      "filename_prefix": "IndexTTS2_5/tts2_5_base",
+      "audio": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "SaveAudio",
+    "_meta": {
+      "title": "保存音频"
+    }
+  },
+  "6": {
+    "inputs": {
+      "volume": 12,
+      "audio": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "AudioAdjustVolume",
+    "_meta": {
+      "title": "音频调整音量"
+    }
+  },
+  "8": {
+    "inputs": {
+      "text": ""
+    },
+    "class_type": "CR Text",
+    "_meta": {
+      "title": "文本"
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "103": {
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "加载VAE"
+    }
+  },
+  "106": {
+    "inputs": {
+      "seed": 318036859179089,
+      "steps": 2,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "110",
+        0
+      ],
+      "positive": [
+        "108",
+        0
+      ],
+      "negative": [
+        "128",
+        0
+      ],
+      "latent_image": [
+        "107",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "K采样器"
+    }
+  },
+  "107": {
+    "inputs": {
+      "width": 1328,
+      "height": 720,
+      "batch_size": 1
+    },
+    "class_type": "EmptySD3LatentImage",
+    "_meta": {
+      "title": "空Latent图像（SD3）"
+    }
+  },
+  "108": {
+    "inputs": {
+      "text": "写实摄影，近距离俯拍，一本泛黄古籍摊开放在深色木桌上，书页平整正对镜头，纸张有岁月留下的泛黄、茶渍、轻微褶皱和旧纸纤维。书页中央是大片中文印刷文字，文字必须为竖版排列，从右向左阅读，竖向列距清楚，黑色旧墨质感，古旧宋体或仿宋字形，笔画有轻微磨损和印刷不均，像真实古籍上的木刻印刷字，但每个汉字仍清晰可辨。竖版印刷文字内容依次为：“大道之行也”“天下为公”“选贤与能”“讲信修睦”“故人不独亲其亲”“不独子其子”“使老有所终”“壮有所用”“幼有所长”。所有文字都印在书页纸面上，属于古籍正文，不是后期字幕，不是漂浮文字，不是贴纸。画面焦点锁定书页文字，柔和侧窗自然光，局部高光，浅景深，木桌和边缘轻微虚化，真实古籍摄影质感，高分辨率。\n",
+      "clip": [
+        "129",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Positive Prompt)"
+    }
+  },
+  "109": {
+    "inputs": {
+      "samples": [
+        "106",
+        0
+      ],
+      "vae": [
+        "103",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE解码"
+    }
+  },
+  "110": {
+    "inputs": {
+      "shift": 3,
+      "sampling": "flow",
+      "model": [
+        "114",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingAuraFlow",
+    "_meta": {
+      "title": "采样算法（AuraFlow）"
+    }
+  },
+  "114": {
+    "inputs": {
+      "lora_name": "Wuli-Qwen-Image-2512-Turbo-LoRA-2steps-V1.0-bf16.safetensors",
+      "strength_model": 1,
+      "model": [
+        "130",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "LoRA加载器（仅模型）"
+    }
+  },
+  "123": {
+    "inputs": {
+      "filename_prefix": "Qwen-2512-2steps-LoRA",
+      "images": [
+        "109",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "保存图像"
+    }
+  },
+  "128": {
+    "inputs": {
+      "conditioning": [
+        "108",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "条件零化"
+    }
+  },
+  "129": {
+    "inputs": {
+      "clip_name": "Qwen2.5-VL-7B-Instruct-Q3_K_M.gguf",
+      "type": "qwen_image"
+    },
+    "class_type": "CLIPLoaderGGUF",
+    "_meta": {
+      "title": "CLIPLoader (GGUF)"
+    }
+  },
+  "130": {
+    "inputs": {
+      "unet_name": "qwen-image-2512-Q3_K_M.gguf"
+    },
+    "class_type": "UnetLoaderGGUF",
+    "_meta": {
+      "title": "Unet Loader (GGUF)"
+    }
+  }
+}

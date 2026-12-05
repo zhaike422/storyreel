@@ -1,0 +1,41 @@
+# ---- 打包产物（由 build.bat / PyInstaller 生成，不进仓库）----
+build/
+dist/
+程序/
+_internal/
+*.exe
+*.exe.bak-*
+*.spec.bak
+
+# ---- 历史备份与临时文件 ----
+_旧产物/
+_t_*
+*.mp4
+*.mov
+*.wav
+*.ass
+*.log
+*.npy
+
+# ---- 本地配置（含 API Key，绝不能提交）----
+config.json
+config.local.json
+
+# ---- 输出目录 ----
+output/
+workspaces/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ---- 工具与编辑器 ----
+.workbuddy/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

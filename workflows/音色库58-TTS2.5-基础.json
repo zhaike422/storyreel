@@ -1,0 +1,99 @@
+{
+  "last_node_id": 4,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "TimbreAudioLoader",
+      "pos": [60, 200],
+      "size": [340, 100],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {"name": "AUDIO", "type": "AUDIO", "links": [1], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "TimbreAudioLoader"},
+      "widgets_values": ["原神-雷电将军.WAV", false]
+    },
+    {
+      "id": 2,
+      "type": "IndexTTS25BaseNode",
+      "pos": [460, 120],
+      "size": [400, 480],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {"name": "reference_audio", "type": "AUDIO", "link": 1},
+        {"name": "cache_control", "type": "DICT", "link": 2}
+      ],
+      "outputs": [
+        {"name": "audio", "type": "AUDIO", "links": [3], "slot_index": 0},
+        {"name": "seed", "type": "INT", "links": null},
+        {"name": "subtitle", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "IndexTTS25BaseNode"},
+      "widgets_values": [
+        "大家好，这是用仓库自带音色库生成的语音。想换音色，只改左边加载器里的下拉框即可。",
+        "ZH",
+        1.0,
+        "on",
+        0.8,
+        0.8,
+        30,
+        3,
+        10.0,
+        0.0,
+        1500,
+        120,
+        200,
+        true,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "type": "IndexTTS25CacheControlNode",
+      "pos": [60, 420],
+      "size": [340, 80],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {"name": "cache_control", "type": "DICT", "links": [2], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "IndexTTS25CacheControlNode"},
+      "widgets_values": [false]
+    },
+    {
+      "id": 4,
+      "type": "SaveAudio",
+      "pos": [940, 200],
+      "size": [320, 100],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {"name": "audio", "type": "AUDIO", "link": 3}
+      ],
+      "outputs": [],
+      "properties": {"Node name for S&R": "SaveAudio"},
+      "widgets_values": ["IndexTTS2_5/timbre_voice"]
+    }
+  ],
+  "links": [
+    [1, 1, 0, 2, 0, "AUDIO"],
+    [2, 3, 0, 2, 1, "DICT"],
+    [3, 2, 0, 4, 0, "AUDIO"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {"scale": 1.0, "offset": [0, 0]},
+    "note": "Timbre音色加载器（58个自带音色）→ Index TTS 2.5 Base（多语言/语速）→ SaveAudio。换音色只改加载器下拉框；右侧参数可调语速与采样词多样性。"
+  },
+  "version": 0.4
+}

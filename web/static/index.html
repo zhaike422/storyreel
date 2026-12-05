@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小说推文生成器 · StoryReel</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">小说推文生成器 <span>StoryReel</span></div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="content">内容分镜</button>
+    <button class="tab-btn" data-tab="settings">参数设置</button>
+    <button class="tab-btn" data-tab="log">运行日志</button>
+  </nav>
+  <div class="actions">
+    <button id="btnRun" class="btn primary">开始生成</button>
+    <button id="btnStop" class="btn danger">停止</button>
+    <button id="btnOutputs" class="btn ghost">成片列表</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============================ 内容分镜 ============================ -->
+  <section id="tab-content" class="tab active">
+    <div class="side">
+      <div class="card">
+        <h3>第一步 · 内容来源</h3>
+        <label class="radio"><input type="radio" name="src" value="article" checked> 粘贴整篇文章（AI 自动分镜）</label>
+        <label class="radio"><input type="radio" name="src" value="csv"> 导入 CSV（配音 + 提示词）</label>
+
+        <div id="csvBox" class="hidden">
+          <input type="file" id="csvFile" accept=".csv,.txt">
+          <button id="btnLoadCsv" class="btn ghost sm">载入 CSV</button>
+        </div>
+
+        <div id="articleBox">
+          <h3 class="sub">第二步 · 粘贴文案并切割</h3>
+          <textarea id="article" placeholder="把小说片段或解说文案粘贴到这里…"></textarea>
+          <div class="row">
+            <label>切割
+              <select id="splitMode">
+                <option value="sentence">按句号</option>
+                <option value="para">按段落</option>
+                <option value="line">按行</option>
+                <option value="char">按字数</option>
+              </select>
+            </label>
+            <label>最少 <input type="number" id="splitMin" value="15" min="1" max="500"></label>
+            <label>最多 <input type="number" id="splitMax" value="30" min="5" max="2000"></label>
+          </div>
+          <button id="btnSplit" class="btn primary block">切割成分镜</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>第三步 · AI 生成提示词</h3>
+        <button id="btnPrompts" class="btn primary block">AI 生成画面提示词</button>
+        <button id="btnPromptsRun" class="btn accent block">AI 提示词 + 开始生成</button>
+        <button id="btnVision" class="btn ghost block">查看基调说明</button>
+      </div>
+    </div>
+
+    <div class="card grow table-card">
+      <div class="card-head">
+        <h3>分镜头表（双击单元格可改）</h3>
+        <span id="shotCount" class="muted">共 0 个镜头</span>
+      </div>
+      <div class="table-wrap">
+        <table id="shotTable">
+          <thead><tr><th style="width:56px">#</th><th>配音文本</th><th>画面提示词</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <button id="btnAddShot" class="btn ghost sm">新增一行</button>
+        <button id="btnDelShot" class="btn ghost sm">删除选中</button>
+        <button id="btnClearShots" class="btn ghost sm">清空</button>
+        <button id="btnExportCsv" class="btn ghost sm">导出 CSV</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 参数设置 ============================ -->
+  <section id="tab-settings" class="tab">
+    <div class="settings-grid">
+      <div class="card">
+        <h3>大语言模型 <span class="hint">负责把文案改写成画面提示词</span></h3>
+        <label class="field">服务商
+          <select id="llmPreset"></select>
+        </label>
+        <label class="field">接口地址
+          <input id="llmBase" placeholder="https://api.deepseek.com">
+        </label>
+        <label class="field">API Key
+          <input id="llmKey" type="password" placeholder="留空表示使用本地模型">
+        </label>
+        <label class="field">模型名
+          <input id="llmModel" placeholder="deepseek-chat">
+        </label>
+        <div class="row end">
+          <button id="btnTestLlm" class="btn ghost sm">测试连接</button>
+          <span id="llmTestMsg" class="msg"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>统一画面风格 <span class="hint">全片共用</span></h3>
+        <label class="field">风格模板
+          <select id="styleTpl"></select>
+        </label>
+        <label class="field">风格文本
+          <textarea id="styleText" rows="4"></textarea>
+        </label>
+      </div>
+
+      <div class="card">
+        <h3>ComfyUI 与输出</h3>
+        <label class="field">服务地址
+          <input id="comfyServer" placeholder="http://127.0.0.1:8188">
+        </label>
+        <div class="row end">
+          <button id="btnTestComfy" class="btn ghost sm">测试连接</button>
+          <span id="comfyTestMsg" class="msg"></span>
+        </div>
+        <label class="field">输出目录
+          <input id="outDir" placeholder="留空使用默认目录">
+        </label>
+      </div>
+
+      <div class="card">
+        <h3>输出规格</h3>
+        <div class="row">
+          <label class="field">宽 <input type="number" id="cfgWidth" min="256" step="2"></label>
+          <label class="field">高 <input type="number" id="cfgHeight" min="256" step="2"></label>
+        </div>
+        <div class="row">
+          <label class="field">帧率 <input type="number" id="cfgFps" min="12" max="60"></label>
+          <label class="field">运镜
+            <select id="cfgMotion">
+              <option value="alternate">交替推拉</option>
+              <option value="in">只推</option>
+              <option value="out">只拉</option>
+              <option value="none">不动</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">句末留白（秒）<input type="number" id="cfgTail" step="0.1" min="0" max="5"></label>
+        <div class="row end">
+          <button id="btnSaveCfg" class="btn primary">保存设置</button>
+          <span id="saveMsg" class="msg"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 运行日志 ============================ -->
+  <section id="tab-log" class="tab">
+    <div class="card grow log-card">
+      <div class="log-head">
+        <div class="prog"><div id="progFill"></div></div>
+        <span id="progPct">0%</span>
+        <span id="stageTxt" class="muted"></span>
+        <span id="runBadge" class="badge">空闲</span>
+      </div>
+      <pre id="logBox" class="logbox"></pre>
+    </div>
+    <div class="card outputs-card">
+      <h3>成片 / 输出</h3>
+      <div id="outputs" class="outputs"><span class="muted">点右上角「成片列表」刷新</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span id="statusBar">就绪</span>
+  <span class="muted">本地服务 · 127.0.0.1</span>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

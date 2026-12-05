@@ -1,3 +1,7 @@
+# Web 版依赖（桌面版不需要，但装了一起即可）
+fastapi>=0.115
+uvicorn>=0.30
+
 # 运行依赖（版本与作者实测打包环境一致，Python 3.13）
 PySide6-Essentials==6.9.3
 requests==2.34.2

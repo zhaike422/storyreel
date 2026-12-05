@@ -1,14 +1,13 @@
-# Web 版依赖（桌面版不需要，但装了一起即可）
+# 网页版运行依赖（Python 3.10+，实测 3.13）
 fastapi>=0.115
 uvicorn>=0.30
+requests
+imageio-ffmpeg
+python-docx
+opencc-python-reimplemented
+pywin32; sys_platform == "win32"
 
-# 运行依赖（版本与作者实测打包环境一致，Python 3.13）
-PySide6-Essentials==6.9.3
-requests==2.34.2
-imageio-ffmpeg==0.6.0
-python-docx==1.2.0
-opencc-python-reimplemented==0.1.7
-pywin32==312; sys_platform == "win32"
-
-# 打包依赖：只在需要自己构建 exe 时安装
-pyinstaller==6.22.3
+# 旧桌面版（PySide6 界面）已停止维护，需要时自行安装：
+#   pip install PySide6-Essentials==6.9.3
+# 需要重新打包 exe 时：
+#   pip install pyinstaller==6.22.3

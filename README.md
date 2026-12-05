@@ -95,6 +95,12 @@ llama-server.exe -m "D:\models\Qwen3-27B-Q4_K_M.gguf" ^
 
 ## 安装与运行
 
+### 最省事：双击 `启动网页版.bat`
+
+Windows 下直接双击项目根目录的 **`启动网页版.bat`** 就行。它会自动完成：建虚拟环境 `.venv` → 装依赖 → 启动服务 → 打开浏览器。第一次要等几分钟装依赖，之后秒开。
+
+### 手动：命令行
+
 ```bash
 git clone https://github.com/zhaike422/storyreel.git
 cd storyreel
@@ -102,13 +108,11 @@ cd storyreel
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-```
 
-启动网页版：
-
-```bash
 python run_web.py
 ```
+
+如果你忘了激活 venv、直接用系统 `python run_web.py`：程序会自己发现目录里的 `.venv` 并切过去启动，不用管。系统 Python 里一个依赖都没有、目录里也没有 `.venv` 时，它会打印明确的提示告诉你怎么装。
 
 默认起在 `http://127.0.0.1:8000` 并自动打开浏览器。端口被占或想换端口：
 
@@ -208,7 +212,8 @@ python run_web.py --no-browser                  # 不自动开浏览器
 ## 目录结构
 
 ```
-run_web.py                 网页版启动入口（--host / --port / --no-browser）
+启动网页版.bat             一键启动：建 .venv、装依赖、起服务、开浏览器
+run_web.py                 命令行入口（--host / --port / --no-browser）
 web/
   ├─ server.py             FastAPI 后端：分镜切分、提示词、任务启动/停止、SSE 日志流
   └─ static/               前端页面（index.html / app.js / style.css，零构建）
@@ -227,6 +232,9 @@ tests/                     诊断脚本与自检工具
 ```
 
 ## 常见问题
+
+**`python run_web.py` 敲下去没反应 / 立刻回到命令提示符**
+多半是系统 Python 里没装 fastapi、uvicorn。先用 `启动网页版.bat` 跑一次（它会在项目目录建 `.venv` 装齐依赖），之后再用 `python run_web.py` 就不会有问题——程序会自动切到 `.venv`。想手动确认环境：`.venv\Scripts\python.exe -c "import fastapi, uvicorn; print('ok')"`。
 
 **点了开始没反应 / 一直卡在「正在启动 ComfyUI」**
 ComfyUI 没起来。先手动双击 `run_nvidia_gpu.bat`，等它打印出 `To see the GUI go to: http://127.0.0.1:8188` 再回网页点开始。首次加载模型 1–2 分钟属于正常。

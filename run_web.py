@@ -69,7 +69,56 @@ def main() -> None:
 
     import uvicorn
 
-    url = f"http://{args.host}:{args.port}"
+    def _is_ours(host: str, port: int) -> bool:
+        """端口上跑的是不是本程序（能响应 /api/bootstrap 就算）。"""
+        import json as _json
+        import urllib.request as _req
+        try:
+            with _req.urlopen(f"http://{host}:{port}/api/bootstrap", timeout=2) as r:
+                data = _json.loads(r.read().decode("utf-8"))
+            return isinstance(data, dict) and "styles" in data and "config" in data
+        except Exception:
+            return False
+
+    def _port_busy(host: str, port: int) -> bool:
+        import socket
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(1.0)
+            return s.connect_ex((host, port)) == 0
+
+    def _next_free(host: str, start: int, span: int = 20):
+        import socket
+        for p in range(start, start + span):
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                try:
+                    s.bind((host, p))
+                    return p
+                except OSError:
+                    continue
+        return None
+
+    port = args.port
+    if _port_busy(args.host, port):
+        if _is_ours(args.host, port):
+            print("=" * 58)
+            print(f"  检测到本程序已经在 {args.host}:{port} 运行")
+            print(f"  直接访问： http://{args.host}:{port}")
+            print("  要重启请先关掉那个窗口，或加 --port 换个端口")
+            print("=" * 58)
+            if not args.no_browser:
+                webbrowser.open(f"http://{args.host}:{port}")
+            return
+        alt = _next_free(args.host, port + 1)
+        if alt is None:
+            print("!" * 58)
+            print(f"  端口 {port} 被其他程序占用，且附近端口都不可用。")
+            print(f"  请用 --port 指定一个空闲端口，例如：run_web.py --port 9000")
+            print("!" * 58)
+            sys.exit(1)
+        print(f"  端口 {port} 已被其他程序占用，改用 {alt}")
+        port = alt
+
+    url = f"http://{args.host}:{port}"
     print("=" * 58)
     print("  小说推文生成器 · StoryReel  (Web)")
     print(f"  服务地址： {url}")
@@ -84,7 +133,7 @@ def main() -> None:
         threading.Thread(target=_open, daemon=True).start()
 
     os.chdir(ROOT)
-    uvicorn.run("web.server:app", host=args.host, port=args.port, log_level="info")
+    uvicorn.run("web.server:app", host=args.host, port=port, log_level="info")
 
 
 if __name__ == "__main__":
